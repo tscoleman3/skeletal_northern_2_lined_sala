@@ -654,6 +654,9 @@ p_den_size_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = dentary_teeth_size)) +
             aes(x = SVL, y = fit),
             inherit.aes = FALSE, linewidth = 1.5) +
   coord_cartesian(ylim = size_range) +
+  annotate("text", x = 39, 
+           y = 350, na.rm = TRUE,
+           label = "*", size = 10) +
   labs(x = NULL, y = expression("Dentary Size ("*mu*"m)")) +
   theme_classic(base_size = 14)
 p_den_size_svl
