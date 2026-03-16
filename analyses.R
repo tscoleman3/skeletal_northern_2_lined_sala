@@ -167,11 +167,11 @@ head(corr_dat)
 # now each individ contributes exactly one observation
 
 # calculate correlation matrix
-cor_matrix <- cor(corr_dat[, 2:7], use = "complete.obs")
+cor_matrix <- cor(corr_dat[, 3:7], use = "complete.obs")
 cor_matrix
 
 # obtain correlation tests (p-values)
-cor_results <- rcorr(as.matrix(corr_dat[, 2:7]), type = "pearson")
+cor_results <- rcorr(as.matrix(corr_dat[, 3:7]), type = "pearson")
 cor_results$r # correlation coefficients
 cor_results$P # p-values
 
@@ -188,10 +188,9 @@ cor_r <- cor_results$r
 cor_p <- cor_results$P
 
 # change names for figure
-colnames(cor_r) <- c("SVL",
-                     "Otic\ncrest\ncount",
-                     "Maxillary\ncount",
-                     "Dentary\ncount",
+colnames(cor_r) <- c("Otic\ncrest\nnumber",
+                     "Maxillary\nnumber",
+                     "Dentary\nnumber",
                      "Maxillary\nsize",
                      "Dentary\nsize")
 
@@ -224,10 +223,9 @@ p_df   <- melt(cor_p,   varnames = c("Var1", "Var2"), value.name = "p")
 plot_df <- left_join(cor_df, p_df, by = c("Var1", "Var2"))
 
 # keep upper triangle only
-nice_names <- c("SVL",
-                "Otic\ncrest\ncount",
-                "Maxillary\ncount",
-                "Dentary\ncount",
+nice_names <- c("Otic\ncrest\nnumber",
+                "Maxillary\nnumber",
+                "Dentary\nnumber",
                 "Maxillary\nsize",
                 "Dentary\nsize")
 plot_df <- plot_df %>%
@@ -401,7 +399,7 @@ p_otic <- ggplot(plot_dat, aes(x = mating_condition,
                 inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
   scale_color_manual(values = c("Mating" = "black",
                                 "Non-mating" = "gray50")) +
-  labs(x = NULL, y = "Otic Crest Count") +
+  labs(x = NULL, y = "Otic Crest Number") +
   theme_classic(base_size = 14) + 
   theme(legend.position = "none")
 p_otic
@@ -420,7 +418,7 @@ p_max_count <- ggplot(plot_dat, aes(x = mating_condition,
   scale_color_manual(values = c("Mating" = "black",
                                 "Non-mating" = "gray50")) +
   ylim(count_range) +
-  labs(x = NULL, y = "Maxillary Count") +
+  labs(x = NULL, y = "Maxillary Number") +
   theme_classic(base_size = 14) + 
   theme(legend.position = "none")
 p_max_count
@@ -439,7 +437,7 @@ p_den_count <- ggplot(plot_dat, aes(x = mating_condition,
   scale_color_manual(values = c("Mating" = "black",
                                 "Non-mating" = "gray50")) +
   ylim(count_range) +
-  labs(x = NULL, y = "Dentary Count") +
+  labs(x = NULL, y = "Dentary Number") +
   theme_classic(base_size = 14) + 
   theme(legend.position = "none")
 p_den_count
@@ -535,10 +533,15 @@ fit_den_size_svl <- glmmTMB(dentary_teeth_size ~ SVL + (1 | ID),
                             family = gaussian())
 
 summary(fit_otic_svl)
+confint(fit_otic_svl)
 summary(fit_max_count_svl)
+confint(fit_max_count_svl)
 summary(fit_den_count_svl)
+confint(fit_den_count_svl)
 summary(fit_max_size_svl)
+confint(fit_max_size_svl)
 summary(fit_den_size_svl)
+confint(fit_den_size_svl)
 
 ### create figure ###
 # plotting dataset
@@ -595,69 +598,69 @@ size_range <- range(c(plot_dat_svl$maxillary_teeth_size,
 
 # otic crest
 p_otic_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = otic_crest_number)) +
-  geom_point(alpha = 0.6, size = 2) +
+  geom_point(alpha = 0.5, size = 2, color = "gray50") +
   geom_ribbon(data = pred_otic,
               aes(x = SVL, ymin = lwr, ymax = upr),
-              inherit.aes = FALSE, alpha = 0.2) +
+              inherit.aes = FALSE, alpha = 0.15) +
   geom_line(data = pred_otic,
             aes(x = SVL, y = fit),
-            inherit.aes = FALSE, linewidth = 1.5) +
-  labs(x = NULL, y = "Otic Crest Count") +
+            inherit.aes = FALSE, linewidth = 2) +
+  labs(x = "SVL (mm)", y = "Otic Crest Number") +
   theme_classic(base_size = 14)
 p_otic_svl
 # max count
 p_max_count_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = maxillary_teeth_number)) +
-  geom_point(alpha = 0.6, size = 2) +
+  geom_point(alpha = 0.5, size = 2, color = "gray50") +
   geom_ribbon(data = pred_max_count,
               aes(x = SVL, ymin = lwr, ymax = upr),
-              inherit.aes = FALSE, alpha = 0.2) +
+              inherit.aes = FALSE, alpha = 0.15) +
   geom_line(data = pred_max_count,
             aes(x = SVL, y = fit),
-            inherit.aes = FALSE, linewidth = 1.5) +
+            inherit.aes = FALSE, linewidth = 2) +
   coord_cartesian(ylim = count_range) +
-  labs(x = NULL, y = "Maxillary Count") +
+  labs(x = "SVL (mm)", y = "Maxillary Number") +
   theme_classic(base_size = 14)
 p_max_count_svl
 # den count
 p_den_count_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = dentary_teeth_number)) +
-  geom_point(alpha = 0.6, size = 2) +
+  geom_point(alpha = 0.5, size = 2, color = "gray50") +
   geom_ribbon(data = pred_den_count,
               aes(x = SVL, ymin = lwr, ymax = upr),
-              inherit.aes = FALSE, alpha = 0.2) +
+              inherit.aes = FALSE, alpha = 0.15) +
   geom_line(data = pred_den_count,
             aes(x = SVL, y = fit),
-            inherit.aes = FALSE, linewidth = 1.5) +
+            inherit.aes = FALSE, linewidth = 2) +
   coord_cartesian(ylim = count_range) +
-  labs(x = NULL, y = "Dentary Count") +
+  labs(x = "SVL (mm)", y = "Dentary Number") +
   theme_classic(base_size = 14)
 p_den_count_svl
 # max size
 p_max_size_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = maxillary_teeth_size)) +
-  geom_point(alpha = 0.6, size = 2) +
+  geom_point(alpha = 0.6, size = 2, color = "gray50") +
   geom_ribbon(data = pred_max_size,
               aes(x = SVL, ymin = lwr, ymax = upr),
-              inherit.aes = FALSE, alpha = 0.2) +
+              inherit.aes = FALSE, alpha = 0.15) +
   geom_line(data = pred_max_size,
             aes(x = SVL, y = fit),
-            inherit.aes = FALSE, linewidth = 1.5) +
+            inherit.aes = FALSE, linewidth = 2) +
   coord_cartesian(ylim = size_range) +
-  labs(x = NULL, y = expression("Maxillary Size ("*mu*"m)")) +
+  labs(x = "SVL (mm)", y = expression("Maxillary Size ("*mu*"m)")) +
   theme_classic(base_size = 14)
 p_max_size_svl
 # den size
 p_den_size_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = dentary_teeth_size)) +
-  geom_point(alpha = 0.6, size = 2) +
+  geom_point(alpha = 0.6, size = 2, color = "gray50") +
   geom_ribbon(data = pred_den_size,
               aes(x = SVL, ymin = lwr, ymax = upr),
-              inherit.aes = FALSE, alpha = 0.2) +
+              inherit.aes = FALSE, alpha = 0.15) +
   geom_line(data = pred_den_size,
             aes(x = SVL, y = fit),
-            inherit.aes = FALSE, linewidth = 1.5) +
+            inherit.aes = FALSE, linewidth = 2) +
   coord_cartesian(ylim = size_range) +
   annotate("text", x = 39, 
            y = 350, na.rm = TRUE,
            label = "*", size = 10) +
-  labs(x = NULL, y = expression("Dentary Size ("*mu*"m)")) +
+  labs(x = "SVL (mm)", y = expression("Dentary Size ("*mu*"m)")) +
   theme_classic(base_size = 14)
 p_den_size_svl
 
@@ -673,9 +676,9 @@ final_fig_svl <- top_row / mid_row / bot_row +
 final_fig_svl
 
 # save figure
-ggsave("svl_figure.png",
-       plot = final_fig_svl,
-       width = 8,
-       height = 10,
-       dpi = 600,
-       bg = "white")
+# ggsave("svl_figure.png",
+#        plot = final_fig_svl,
+#        width = 8,
+#        height = 10,
+#        dpi = 600,
+#        bg = "white")
