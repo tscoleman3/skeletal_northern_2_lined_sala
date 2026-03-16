@@ -33,6 +33,7 @@
 # install.packages("corrplot")
 # install.packages("ggcorrplot")
 # install.packages("reshape2")
+# install.packages("glmmTMB")
 
 library(dplyr)
 library(fitdistrplus)
@@ -40,6 +41,7 @@ library(Hmisc)
 library(corrplot)
 library(ggcorrplot)
 library(reshape2)
+library(glmmTMB)
 
 
 
@@ -271,11 +273,60 @@ p2
 ##### HYPO 3 #####
 ##### ----------------------------------------------------------------------------------------------
 # (3) is variation in skeletal element structure dependent on mating condition
+# "do mating and non-mating individuals differ in cranial morphology?"
 # glmm
 
+# Response vars:
+# •	otic crest number (ind)
+# •	maxillary teeth count (ind)
+# •	dentary teeth count (ind)
+# •	maxillary tooth size (dat w/ random effect)
+# •	dentary tooth size (dat w/ random effect)
+# Predictor:
+#   •	mating condition
 
+mean(ind_dat$maxillary_teeth_number)
+var(ind_dat$maxillary_teeth_number)
+mean(ind_dat$dentary_teeth_number)
+var(ind_dat$dentary_teeth_number)
+# data are overdispersed
 
+# check dists of response vars
+descdist(ind_dat$otic_crest_number,
+         discrete = FALSE,
+         boot = 500)
+descdist(ind_dat$maxillary_teeth_number,
+         discrete = TRUE,
+         boot = 500)
+descdist(ind_dat$dentary_teeth_number,
+         discrete = TRUE,
+         boot = 500)
+descdist(dat$dentary_teeth_size,
+         discrete = FALSE,
+         boot = 500)
+# assuming a normal
 
+### fit models ###
+fit_otic_crest <- lm(otic_crest_number ~ mating_condition, 
+                     data = ind_dat)
+fit_max_count <- lm(maxillary_teeth_number ~ mating_condition, 
+                    data = ind_dat)
+fit_den_count <- lm(dentary_teeth_number ~ mating_condition, 
+                    data = ind_dat)
+fit_max_size <- glmmTMB(maxillary_teeth_size ~ mating_condition + (1 | ID), 
+                        family = gaussian(),
+                        data = dat)
+fit_den_size <- glmmTMB(dentary_teeth_size ~ mating_condition + (1 | ID),
+                        family = gaussian(),
+                        data = dat)
+
+summary(fit_otic_crest)
+summary(fit_max_count)
+summary(fit_den_count)
+confint(fit_den_count)
+summary(fit_max_size)
+confint(fit_max_size)
+summary(fit_den_size)
 
 ##### ----------------------------------------------------------------------------------------------
 ##### HYPO 4 #####
