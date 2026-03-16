@@ -511,4 +511,26 @@ final_fig
 ##### HYPO 4 #####
 ##### ----------------------------------------------------------------------------------------------
 # (3) is variation in skeletal element structure dependent on SVL
-# glmm
+
+# Response vars:
+# •	otic crest number (ind)
+# •	maxillary teeth count (ind)
+# •	dentary teeth count (ind)
+# •	maxillary tooth size (dat w/ random effect)
+# •	dentary tooth size (dat w/ random effect)
+# Predictor:
+#   •	SVL
+
+# already know the data because we used these response vars above
+
+# fit models 
+fit_otic_svl <- lm(otic_crest_number ~ SVL, data = ind_dat)
+fit_max_count_svl <- lm(maxillary_teeth_number ~ SVL, data = ind_dat)
+fit_den_count_svl <- lm(dentary_teeth_number ~ SVL, data = ind_dat)
+fit_max_size_svl <- glmmTMB(maxillary_teeth_size ~ SVL + (1 | ID),
+                            data = dat,
+                            family = gaussian())
+fit_den_size_svl <- glmmTMB(dentary_teeth_size ~ SVL + (1 | ID),
+                            data = dat,
+                            family = gaussian())
+
