@@ -66,34 +66,65 @@ summary(dat) # everything looks good
 # (1) how much variation exists in skeletal elements of the head
 # summary stats; mean, sd, and range
 
-dat_summary <- dat %>%
+# create an individual-level dataset
+ind_dat <- dat %>%
+  group_by(ID) %>%
   summarise(
-    mean_otic = mean(otic_crest_number, na.rm = TRUE),
-    sd_otic = sd(otic_crest_number, na.rm = TRUE),
-    min_otic = min(otic_crest_number, na.rm = TRUE),
-    max_otic = max(otic_crest_number, na.rm = TRUE),
-    
-    mean_max_teeth = mean(maxillary_teeth_number, na.rm = TRUE),
-    sd_max_teeth = sd(maxillary_teeth_number, na.rm = TRUE),
-    min_max_teeth = min(maxillary_teeth_number, na.rm = TRUE),
-    max_max_teeth = max(maxillary_teeth_number, na.rm = TRUE),
-    
-    mean_den_teeth = mean(dentary_teeth_number, na.rm = TRUE),
-    sd_den_teeth = sd(dentary_teeth_number, na.rm = TRUE),
-    min_den_teeth = min(dentary_teeth_number, na.rm = TRUE),
-    max_den_teeth = max(dentary_teeth_number, na.rm = TRUE),
-    
-    mean_max_size = mean(maxillary_teeth_size, na.rm = TRUE),
-    sd_max_size = sd(maxillary_teeth_size, na.rm = TRUE),
-    min_max_size = min(maxillary_teeth_size, na.rm = TRUE),
-    max_max_size = max(maxillary_teeth_size, na.rm = TRUE),
-    
-    mean_den_size = mean(dentary_teeth_size, na.rm = TRUE),
-    sd_den_size = sd(dentary_teeth_size, na.rm = TRUE),
-    min_den_size = min(dentary_teeth_size, na.rm = TRUE),
-    max_den_size = max(dentary_teeth_size, na.rm = TRUE)
-  )
-dat_summary
+    SVL = mean(SVL, na.rm = TRUE),
+    otic_crest_number = first(otic_crest_number),
+    maxillary_teeth_number = first(maxillary_teeth_number),
+    dentary_teeth_number = first(dentary_teeth_number),
+    mating_condition = first(mating_condition)
+  ) %>% 
+  as.data.frame()
+# now ind_dat has one row per individual
+
+# otic crest variation
+mean(ind_dat$otic_crest_number)
+sd(ind_dat$otic_crest_number)
+range(ind_dat$otic_crest_number)
+
+# maxillary teeth count variation
+mean(ind_dat$maxillary_teeth_number)
+sd(ind_dat$maxillary_teeth_number)
+range(ind_dat$maxillary_teeth_number)
+
+# dentary teeth count variation
+mean(ind_dat$dentary_teeth_number)
+sd(ind_dat$dentary_teeth_number)
+range(ind_dat$dentary_teeth_number)
+
+# maxillary tooth size variation
+mean(dat$maxillary_teeth_size, na.rm = TRUE)
+sd(dat$maxillary_teeth_size, na.rm = TRUE)
+range(dat$maxillary_teeth_size, na.rm = TRUE)
+
+# dentary tooth size variation
+mean(dat$dentary_teeth_size, na.rm = TRUE)
+sd(dat$dentary_teeth_size, na.rm = TRUE)
+range(dat$dentary_teeth_size, na.rm = TRUE)
+
+# coefficient of variation helps compare traits with different units
+cv <- function(x) sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE) * 100
+cv(ind_dat$otic_crest_number)
+cv(ind_dat$maxillary_teeth_number)
+cv(ind_dat$dentary_teeth_number)
+cv(dat$maxillary_teeth_size)
+cv(dat$dentary_teeth_size)
+
+# dat_summary <- dat %>%
+#   summarise(
+#     mean_max_size = mean(maxillary_teeth_size, na.rm = TRUE),
+#     sd_max_size = sd(maxillary_teeth_size, na.rm = TRUE),
+#     min_max_size = min(maxillary_teeth_size, na.rm = TRUE),
+#     max_max_size = max(maxillary_teeth_size, na.rm = TRUE),
+#     
+#     mean_den_size = mean(dentary_teeth_size, na.rm = TRUE),
+#     sd_den_size = sd(dentary_teeth_size, na.rm = TRUE),
+#     min_den_size = min(dentary_teeth_size, na.rm = TRUE),
+#     max_den_size = max(dentary_teeth_size, na.rm = TRUE)
+#   )
+# dat_summary
 
 
 
@@ -105,7 +136,20 @@ dat_summary
 # (2) is any variation within skeletal elements dependent on each other
 # correlation matrix; Pearson's R
 
+ind_dat <- dat %>%
+  group_by(ID) %>%
+  summarise(
+    SVL = mean(SVL),
+    otic_crest_number = mean(otic_crest_number),
+    maxillary_teeth_number = mean(maxillary_teeth_number),
+    dentary_teeth_number = mean(dentary_teeth_number),
+    maxillary_teeth_size = mean(maxillary_teeth_size),
+    dentary_teeth_size = mean(dentary_teeth_size)
+  )
 
+cor_matrix <- cor(ind_dat[, 2:6], use = "complete.obs")
+
+cor_matrix
 
 
 
