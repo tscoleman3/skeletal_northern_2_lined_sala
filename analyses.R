@@ -34,6 +34,8 @@
 # install.packages("ggcorrplot")
 # install.packages("reshape2")
 # install.packages("glmmTMB")
+# install.packages("emmeans")
+# install.packages("patchwork")
 
 library(dplyr)
 library(fitdistrplus)
@@ -42,6 +44,8 @@ library(corrplot)
 library(ggcorrplot)
 library(reshape2)
 library(glmmTMB)
+library(emmeans)
+library(patchwork)
 
 
 
@@ -327,6 +331,181 @@ confint(fit_den_count)
 summary(fit_max_size)
 confint(fit_max_size)
 summary(fit_den_size)
+confint(fit_den_size)
+
+### make figure ###
+# make individ level plotting dataset
+plot_dat <- dat %>%
+  group_by(ID) %>%
+  summarise(
+    mating_condition = first(mating_condition),
+    otic_crest_number = first(otic_crest_number),
+    maxillary_teeth_number = first(maxillary_teeth_number),
+    dentary_teeth_number = first(dentary_teeth_number),
+    maxillary_teeth_size = mean(maxillary_teeth_size, na.rm = TRUE),
+    dentary_teeth_size = mean(dentary_teeth_size, na.rm = TRUE))
+
+# relabel x-axis categories so they look nice
+plot_dat$mating_condition <- factor(plot_dat$mating_condition,
+                                    levels = c("mating", "non_mating"),
+                                    labels = c("Mating", "Non-mating"))
+
+# extract estiamted means and 95% CIs from models
+emm_otic <- emmeans(fit_otic_crest, ~ mating_condition)
+emm_max_count <- emmeans(fit_max_count, ~ mating_condition)
+emm_den_count <- emmeans(fit_den_count, ~ mating_condition)
+emm_max_size <- emmeans(fit_max_size, ~ mating_condition)
+emm_den_size <- emmeans(fit_den_size, ~ mating_condition)
+
+otic_df <- as.data.frame(emm_otic)
+max_count_df <- as.data.frame(emm_max_count)
+den_count_df <- as.data.frame(emm_den_count)
+max_size_df <- as.data.frame(emm_max_size)
+den_size_df <- as.data.frame(emm_den_size)
+
+# relabel x-axis categories so they look nice
+otic_df$mating_condition <- factor(otic_df$mating_condition,
+                                   levels = c("mating", "non_mating"),
+                                   labels = c("Mating", "Non-mating"))
+max_count_df$mating_condition <- factor(max_count_df$mating_condition,
+                                        levels = c("mating", "non_mating"),
+                                        labels = c("Mating", "Non-mating"))
+den_count_df$mating_condition <- factor(den_count_df$mating_condition,
+                                        levels = c("mating", "non_mating"),
+                                        labels = c("Mating", "Non-mating"))
+max_size_df$mating_condition <- factor(max_size_df$mating_condition,
+                                       levels = c("mating", "non_mating"),
+                                       labels = c("Mating", "Non-mating"))
+den_size_df$mating_condition <- factor(den_size_df$mating_condition,
+                                       levels = c("mating", "non_mating"),
+                                       labels = c("Mating", "Non-mating"))
+
+# make each plot within figure
+count_range <- range(c(plot_dat$maxillary_teeth_number,
+                       plot_dat$dentary_teeth_number))
+
+size_range <- range(c(plot_dat$maxillary_teeth_size,
+                      plot_dat$dentary_teeth_size))
+
+# otic crest
+p_otic <- ggplot(plot_dat, aes(x = mating_condition, 
+                               y = otic_crest_number,
+                               color = mating_condition)) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_point(data = otic_df, aes(x = mating_condition, y = emmean,
+                                 color = mating_condition),
+             inherit.aes = FALSE, size = 4, shape = 15) +
+  geom_errorbar(data = otic_df,
+                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                    color = mating_condition),
+                inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
+  scale_color_manual(values = c("Mating" = "black",
+                                "Non-mating" = "gray50")) +
+  labs(x = NULL, y = "Otic Crest Count") +
+  theme_classic(base_size = 14) + 
+  theme(legend.position = "none")
+p_otic
+# max count
+p_max_count <- ggplot(plot_dat, aes(x = mating_condition, 
+                                    y = maxillary_teeth_number,
+                                    color = mating_condition)) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_point(data = max_count_df, aes(x = mating_condition, y = emmean,
+                                      color = mating_condition),
+             inherit.aes = FALSE, size = 4, shape = 15) +
+  geom_errorbar(data = max_count_df,
+                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                    color = mating_condition),
+                inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
+  scale_color_manual(values = c("Mating" = "black",
+                                "Non-mating" = "gray50")) +
+  ylim(count_range) +
+  labs(x = NULL, y = "Maxillary Count") +
+  theme_classic(base_size = 14) + 
+  theme(legend.position = "none")
+p_max_count
+# den count
+p_den_count <- ggplot(plot_dat, aes(x = mating_condition, 
+                                    y = dentary_teeth_number,
+                                    color = mating_condition)) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_point(data = den_count_df, aes(x = mating_condition, y = emmean,
+                                      color = mating_condition),
+             inherit.aes = FALSE, size = 4, shape = 15) +
+  geom_errorbar(data = den_count_df,
+                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                    color = mating_condition),
+                inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
+  scale_color_manual(values = c("Mating" = "black",
+                                "Non-mating" = "gray50")) +
+  ylim(count_range) +
+  labs(x = NULL, y = "Dentary Count") +
+  theme_classic(base_size = 14) + 
+  theme(legend.position = "none")
+p_den_count
+# max size
+p_max_size <- ggplot(plot_dat, aes(x = mating_condition, 
+                                   y = maxillary_teeth_size,
+                                   color = mating_condition)) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_point(data = max_size_df, aes(x = mating_condition, y = emmean,
+                                     color = mating_condition),
+             inherit.aes = FALSE, size = 4, shape = 15) +
+  geom_errorbar(data = max_size_df,
+                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                    color = mating_condition),
+                inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
+  scale_color_manual(values = c("Mating" = "black",
+                                "Non-mating" = "gray50")) +
+  ylim(size_range) +
+  labs(x = NULL, y = expression("Maxillary Size ("*mu*"m)")) +
+  annotate("text", x = 1.5, 
+           y = max(plot_dat$maxillary_teeth_size, na.rm = TRUE),
+           label = "*", size = 10) +
+  theme_classic(base_size = 14) + 
+  theme(legend.position = "none")
+p_max_size
+# den size
+p_den_size <- ggplot(plot_dat, aes(x = mating_condition,
+                                   y = dentary_teeth_size, 
+                                   color = mating_condition)) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_point(data = den_size_df, aes(x = mating_condition, y = emmean,
+                                     color = mating_condition),
+             inherit.aes = FALSE, size = 4, shape = 15) +
+  geom_errorbar(data = den_size_df,
+                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                    color = mating_condition),
+                inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
+  scale_color_manual(values = c("Mating" = "black",
+                                "Non-mating" = "gray50")) +
+  ylim(size_range) +
+  annotate("text", x = 1.5, 
+           y = max(plot_dat$maxillary_teeth_size, na.rm = TRUE),
+           label = "*", size = 10) +
+  labs(x = NULL, y = expression("Dentary Size ("*mu*"m)")) +
+  theme_classic(base_size = 14) + 
+  theme(legend.position = "none")
+p_den_size
+
+# arrange the layout
+top_row <- plot_spacer() + p_otic + plot_spacer()
+mid_row <- p_max_count + p_den_count
+bot_row <- p_max_size + p_den_size
+
+final_fig <- top_row / mid_row / bot_row +
+  plot_layout(widths = c(1, 1, 1)) +
+  plot_annotation(tag_levels = "A")
+
+final_fig
+
+# save figure
+# ggsave("mating_condition_figure.png",
+#        plot = final_fig,
+#        width = 8,
+#        height = 10,
+#        dpi = 600,
+#        bg = "white")
 
 ##### ----------------------------------------------------------------------------------------------
 ##### HYPO 4 #####
