@@ -160,8 +160,7 @@ corr_dat <- dat %>%
     maxillary_teeth_number = first(maxillary_teeth_number),
     dentary_teeth_number = first(dentary_teeth_number),
     maxillary_teeth_size = mean(maxillary_teeth_size, na.rm = TRUE),
-    dentary_teeth_size = mean(dentary_teeth_size, na.rm = TRUE)
-  )
+    dentary_teeth_size = mean(dentary_teeth_size, na.rm = TRUE))
 summary(corr_dat)
 head(corr_dat)
 # now each individ contributes exactly one observation
@@ -265,6 +264,12 @@ p2
 #        width = 8,
 #        height = 6.5,
 #        dpi = 600,
+#        bg = "white")
+# ggsave("figure3.pdf",
+#        plot = p2,
+#        width = 8,
+#        height = 6.5,
+#        device = cairo_pdf,
 #        bg = "white")
 
 
@@ -389,7 +394,7 @@ size_range <- range(c(plot_dat$maxillary_teeth_size,
 p_otic <- ggplot(plot_dat, aes(x = mating_condition, 
                                y = otic_crest_number,
                                color = mating_condition)) +
-  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.25, size = 2) +
   geom_point(data = otic_df, aes(x = mating_condition, y = emmean,
                                  color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
@@ -407,7 +412,7 @@ p_otic
 p_max_count <- ggplot(plot_dat, aes(x = mating_condition, 
                                     y = maxillary_teeth_number,
                                     color = mating_condition)) +
-  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.25, size = 2) +
   geom_point(data = max_count_df, aes(x = mating_condition, y = emmean,
                                       color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
@@ -426,7 +431,7 @@ p_max_count
 p_den_count <- ggplot(plot_dat, aes(x = mating_condition, 
                                     y = dentary_teeth_number,
                                     color = mating_condition)) +
-  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.25, size = 2) +
   geom_point(data = den_count_df, aes(x = mating_condition, y = emmean,
                                       color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
@@ -445,7 +450,7 @@ p_den_count
 p_max_size <- ggplot(plot_dat, aes(x = mating_condition, 
                                    y = maxillary_teeth_size,
                                    color = mating_condition)) +
-  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.25, size = 2) +
   geom_point(data = max_size_df, aes(x = mating_condition, y = emmean,
                                      color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
@@ -467,7 +472,7 @@ p_max_size
 p_den_size <- ggplot(plot_dat, aes(x = mating_condition,
                                    y = dentary_teeth_size, 
                                    color = mating_condition)) +
-  geom_jitter(width = 0.08, height = 0, alpha = 0.5, size = 2) +
+  geom_jitter(width = 0.08, height = 0, alpha = 0.25, size = 2) +
   geom_point(data = den_size_df, aes(x = mating_condition, y = emmean,
                                      color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
@@ -504,6 +509,13 @@ final_fig
 #        height = 10,
 #        dpi = 600,
 #        bg = "white")
+# ggsave("figure4.pdf",
+#        plot = final_fig,
+#        width = 8,
+#        height = 6.5,
+#        device = cairo_pdf,
+#        bg = "white")
+
 
 ##### ----------------------------------------------------------------------------------------------
 ##### HYPO 4 #####
@@ -598,7 +610,7 @@ size_range <- range(c(plot_dat_svl$maxillary_teeth_size,
 
 # otic crest
 p_otic_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = otic_crest_number)) +
-  geom_point(alpha = 0.5, size = 2, color = "gray50") +
+  geom_point(alpha = 0.3, size = 2, color = "gray50") +
   geom_ribbon(data = pred_otic,
               aes(x = SVL, ymin = lwr, ymax = upr),
               inherit.aes = FALSE, alpha = 0.15) +
@@ -610,7 +622,7 @@ p_otic_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = otic_crest_number)) +
 p_otic_svl
 # max count
 p_max_count_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = maxillary_teeth_number)) +
-  geom_point(alpha = 0.5, size = 2, color = "gray50") +
+  geom_point(alpha = 0.3, size = 2, color = "gray50") +
   geom_ribbon(data = pred_max_count,
               aes(x = SVL, ymin = lwr, ymax = upr),
               inherit.aes = FALSE, alpha = 0.15) +
@@ -623,7 +635,7 @@ p_max_count_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = maxillary_teeth_number)
 p_max_count_svl
 # den count
 p_den_count_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = dentary_teeth_number)) +
-  geom_point(alpha = 0.5, size = 2, color = "gray50") +
+  geom_point(alpha = 0.3, size = 2, color = "gray50") +
   geom_ribbon(data = pred_den_count,
               aes(x = SVL, ymin = lwr, ymax = upr),
               inherit.aes = FALSE, alpha = 0.15) +
@@ -636,7 +648,7 @@ p_den_count_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = dentary_teeth_number)) 
 p_den_count_svl
 # max size
 p_max_size_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = maxillary_teeth_size)) +
-  geom_point(alpha = 0.6, size = 2, color = "gray50") +
+  geom_point(alpha = 0.3, size = 2, color = "gray50") +
   geom_ribbon(data = pred_max_size,
               aes(x = SVL, ymin = lwr, ymax = upr),
               inherit.aes = FALSE, alpha = 0.15) +
@@ -649,7 +661,7 @@ p_max_size_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = maxillary_teeth_size)) +
 p_max_size_svl
 # den size
 p_den_size_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = dentary_teeth_size)) +
-  geom_point(alpha = 0.6, size = 2, color = "gray50") +
+  geom_point(alpha = 0.3, size = 2, color = "gray50") +
   geom_ribbon(data = pred_den_size,
               aes(x = SVL, ymin = lwr, ymax = upr),
               inherit.aes = FALSE, alpha = 0.15) +
@@ -681,4 +693,35 @@ final_fig_svl
 #        width = 8,
 #        height = 10,
 #        dpi = 600,
+#        bg = "white")
+# ggsave("figure5.pdf",
+#        plot = final_fig_svl,
+#        width = 8,
+#        height = 10,
+#        device = cairo_pdf,
+#        bg = "white")
+
+
+# dustin wants EPS files
+# try saving EPS files
+# ggsave("figure3.eps",
+#        plot = p2,
+#        width = 8,
+#        height = 6.5,
+#        device = cairo_ps,
+#        fallback_resolution = 600,
+#        bg = "white")
+# ggsave("figure4.eps",
+#        plot = final_fig,
+#        width = 8,
+#        height = 10,
+#        device = cairo_ps,
+#        fallback_resolution = 600,
+#        bg = "white")
+# ggsave("figure5.eps",
+#        plot = final_fig_svl,
+#        width = 8,
+#        height = 10,
+#        device = cairo_ps,
+#        fallback_resolution = 600,
 #        bg = "white")
