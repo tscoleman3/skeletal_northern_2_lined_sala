@@ -187,7 +187,7 @@ cor_r <- cor_results$r
 cor_p <- cor_results$P
 
 # change names for figure
-colnames(cor_r) <- c("Otic\ncrest\nnumber",
+colnames(cor_r) <- c("Otic/\nsquamosal\ncrest\nnumber",
                      "Maxillary\nnumber",
                      "Dentary\nnumber",
                      "Maxillary\nsize",
@@ -222,7 +222,7 @@ p_df   <- melt(cor_p,   varnames = c("Var1", "Var2"), value.name = "p")
 plot_df <- left_join(cor_df, p_df, by = c("Var1", "Var2"))
 
 # keep upper triangle only
-nice_names <- c("Otic\ncrest\nnumber",
+nice_names <- c("Otic/\nsquamosal\ncrest\nnumber",
                 "Maxillary\nnumber",
                 "Dentary\nnumber",
                 "Maxillary\nsize",
@@ -404,7 +404,7 @@ p_otic <- ggplot(plot_dat, aes(x = mating_condition,
                 inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
   scale_color_manual(values = c("Mating" = "black",
                                 "Non-mating" = "gray50")) +
-  labs(x = NULL, y = "Otic Crest Number") +
+  labs(x = NULL, y = "Otic/Squamosal\n Crest Number") +
   theme_classic(base_size = 14) + 
   theme(legend.position = "none")
 p_otic
@@ -455,7 +455,7 @@ p_max_size <- ggplot(plot_dat, aes(x = mating_condition,
                                      color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
   geom_errorbar(data = max_size_df,
-                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                aes(x = mating_condition, ymin = asymp.LCL, ymax = asymp.UCL,
                     color = mating_condition),
                 inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
   scale_color_manual(values = c("Mating" = "black",
@@ -477,7 +477,7 @@ p_den_size <- ggplot(plot_dat, aes(x = mating_condition,
                                      color = mating_condition),
              inherit.aes = FALSE, size = 4, shape = 15) +
   geom_errorbar(data = den_size_df,
-                aes(x = mating_condition, ymin = lower.CL, ymax = upper.CL,
+                aes(x = mating_condition, ymin = asymp.LCL, ymax = asymp.UCL,
                     color = mating_condition),
                 inherit.aes = FALSE, width = 0.12, linewidth = 0.8) +
   scale_color_manual(values = c("Mating" = "black",
@@ -512,7 +512,7 @@ final_fig
 # ggsave("figure4.pdf",
 #        plot = final_fig,
 #        width = 8,
-#        height = 6.5,
+#        height = 10,
 #        device = cairo_pdf,
 #        bg = "white")
 
@@ -617,7 +617,7 @@ p_otic_svl <- ggplot(plot_dat_svl, aes(x = SVL, y = otic_crest_number)) +
   geom_line(data = pred_otic,
             aes(x = SVL, y = fit),
             inherit.aes = FALSE, linewidth = 2) +
-  labs(x = "SVL (mm)", y = "Otic Crest Number") +
+  labs(x = "SVL (mm)", y = "Otic/Squamosal\n Crest Number") +
   theme_classic(base_size = 14)
 p_otic_svl
 # max count
