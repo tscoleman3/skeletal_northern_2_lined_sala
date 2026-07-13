@@ -1,13 +1,13 @@
 # Compare combined versus separate otic and squamosal crest counts
 # Eurycea bislineata cranial skeletal manuscript
-# Prepared for Dustin Siegel and Tyler Steven Coleman
+# Prepared for Dustin Siegel by Tyler Steven Coleman
 
 ##### PACKAGES ####
 # This script uses only base R, so no additional packages are required.
 
 ##### FILES ####
 # Keep this script in the same folder as the two CSV files below.
-original_file <- "dustin_2025_data(1).csv"
+original_file <- "dustin_2025_data.csv"
 crest_file    <- "otic_squamosal_individual_data.csv"
 
 ##### IMPORT AND FORMAT DATA ####
